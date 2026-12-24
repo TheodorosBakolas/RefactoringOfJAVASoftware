@@ -21,8 +21,8 @@ public class AddLatexCommand implements Command  {
 		String type = latexEditorController.getLastCommandType();
 		
 		String contents = editorPane.getText();
-		contents = contents.substring(0, editorPane.getCaretPosition());
 		String suffix = contents.substring(editorPane.getCaretPosition());
+		contents = contents.substring(0, editorPane.getCaretPosition());
 			
 		contents += commandTemplates.get(type) + suffix;
 		
