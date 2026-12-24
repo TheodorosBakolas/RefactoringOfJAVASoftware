@@ -1,0 +1,55 @@
+# Refactoring a Java LaTeX Editor
+
+A desktop editor for LaTeX documents, before and after I refactored and extended it.
+
+This was the project of the Software Development II course at the Department of Computer Science and Engineering, University of Ioannina. The course gave us a working but tangled application, and the task was to clean up its design and add to it without breaking what it did.
+
+![The editor window with an article template open](images/editor.png)
+
+## What the editor does
+
+- **Starts from a template:** article, book, report, letter or an empty document.
+- **Inserts LaTeX for you:** chapters, sections, lists, tables and figures, from the Commands menu.
+- **Remembers earlier versions:** you can go back step by step. Versions are kept either in memory or on disk, and you can switch between the two while you work.
+
+## What I changed
+
+| Before | After |
+|---|---|
+| Document templates were long strings inside the code | Each template is a text file in `resources/latexTemplates/` that can be edited without touching the code |
+| The LaTeX snippets were an `if`/`else` chain inside the main window | They are entries in a settings file, inserted by one short command class |
+| Commands reached the document through the version manager, which called back into the `view` package | Each command does its own work, and the model no longer uses `view` |
+| Object links were passed from class to class through constructors | The controller and the version manager are single shared instances |
+| No tests | Five JUnit test classes for creating, editing, saving, loading and going back to earlier versions |
+
+The package diagrams show the difference. `view` now sits on top, and nothing points back up to it:
+
+| Before | After |
+|---|---|
+| ![Package diagram of the original code](images/packages-before.png) | ![Package diagram of the refactored code](images/packages-after.png) |
+
+**Patterns used:** Model-View-Controller, Command, Factory, Strategy (for the two ways of keeping versions), Prototype (for the templates) and Singleton.
+
+<details>
+<summary>Class diagram after the refactoring</summary>
+
+![Class diagram of the refactored code](images/classes-after.png)
+
+</details>
+
+## Run it
+
+You need a Java JDK (tested with version 17). From the project folder:
+
+```
+cd refactored
+javac -encoding UTF-8 -d bin -sourcepath src src/view/OpeningWindow.java
+java -cp bin view.OpeningWindow
+```
+
+To run the tests, open `refactored/` in Eclipse and choose **Run As > JUnit Test**. `VersionsStrategyTest` ends by asking for an earlier version while versions are switched off, so click **OK** on the message it shows.
+
+## Good to know
+
+- `original/` holds the application as the course provided it, so the two versions can be compared.
+- **Save as HTML** is only a menu item so far: it saves the LaTeX text, not a web page.
