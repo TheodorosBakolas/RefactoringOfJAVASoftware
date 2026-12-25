@@ -1,8 +1,12 @@
 package model;
 
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
-import java.io.PrintWriter;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+
+import javax.swing.JOptionPane;
 
 public class Document {
 	private String author;
@@ -22,7 +26,6 @@ public class Document {
 	
 	
 	public Document() {
-		// TODO Auto-generated constructor stub
 		this.contents = "";
 	}
 
@@ -42,14 +45,10 @@ public class Document {
 	}
 
 	public void save(String filename) {
-		try {
-			PrintWriter printWriter = new PrintWriter(new FileOutputStream(filename));
-			
-			printWriter.write(contents);
-			printWriter.close();
-		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		try (Writer writer = new OutputStreamWriter(new FileOutputStream(filename), StandardCharsets.UTF_8)) {
+			writer.write(contents);
+		} catch (IOException e) {
+			JOptionPane.showMessageDialog(null, "Could not save "+filename+": "+e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	
@@ -64,7 +63,6 @@ public class Document {
 
 
 	public String getVersionID() {
-		// TODO Auto-generated method stub
 		return versionID;
 	}
 	

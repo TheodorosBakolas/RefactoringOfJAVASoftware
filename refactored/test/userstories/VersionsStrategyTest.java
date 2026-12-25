@@ -1,4 +1,4 @@
-package userstoriestests;
+package userstories;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -14,7 +14,7 @@ import view.MainWindow;
 class VersionsStrategyTest {
 
 	@Test
-	void test() {
+	void switchesStrategyAndRollsBack() {
 		VersionsStrategy versionsStrategy = new VolatileVersionsStrategy();
 		LatexEditorController latexEditorController = LatexEditorController.getInstance();
 		VersionsManager versionsManager = VersionsManager.getInstance();

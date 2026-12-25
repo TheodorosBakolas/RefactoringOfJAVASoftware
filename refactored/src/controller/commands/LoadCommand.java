@@ -4,6 +4,7 @@ package controller.commands;
 import controller.LatexEditorController;
 import input.ResourcesLoader;
 import model.Document;
+import model.VersionsManager;
 
 public class LoadCommand implements Command {
 	
@@ -19,6 +20,7 @@ public class LoadCommand implements Command {
 		document.setContents(fileContents);
 		latexEditorController.setCurrentDocument(document);
 		latexEditorController.setType(findType(fileContents.trim()));
+		VersionsManager.getInstance().clearHistory();
 	}
 
 	public String findType(String fileContents) {

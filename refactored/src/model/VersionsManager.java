@@ -1,5 +1,7 @@
 package model;
 
+import java.util.ArrayList;
+
 import javax.swing.JOptionPane;
 
 import controller.LatexEditorController;
@@ -52,7 +54,6 @@ public class VersionsManager {
 	
 	
 	public void enableStrategy() {
-		// TODO Auto-generated method stub
 		String strategyType = latexEditorController.getStrategy();
 		if(strategyType.equals("volatile") && strategy instanceof VolatileVersionsStrategy) {
 			enable();
@@ -76,7 +77,6 @@ public class VersionsManager {
 	}
 
 	public void changeStrategy() {
-		// TODO Auto-generated method stub
 		String strategyType = latexEditorController.getStrategy();
 		if(strategyType.equals("stable") && strategy instanceof VolatileVersionsStrategy) {
 			VersionsStrategy newStrategy = new StableVersionsStrategy();
@@ -92,13 +92,18 @@ public class VersionsManager {
 		}
 	}
 
+	/** Another document starts without versions, or a rollback could bring back this one's text. */
+	public void clearHistory() {
+		if(strategy != null) {
+			strategy.setEntireHistory(new ArrayList<Document>());
+		}
+	}
+	
 	public void  putVersion(Document document) {
-		// TODO Auto-generated method stub
 		strategy.putVersion(document);
 	}
 
 	public void rollback() {
-		// TODO Auto-generated method stub
 		if(isEnabled() == false) {
 			JOptionPane.showMessageDialog(null, "Strategy is not enabled", "InfoBox", JOptionPane.INFORMATION_MESSAGE);
 		}

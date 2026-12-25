@@ -20,15 +20,17 @@ public class AddLatexCommand implements Command  {
 		JEditorPane editorPane = latexEditorController.getJEditorPane();
 		String type = latexEditorController.getLastCommandType();
 		
-		String contents = editorPane.getText();
-		String suffix = contents.substring(editorPane.getCaretPosition());
-		contents = contents.substring(0, editorPane.getCaretPosition());
+		// The text can use \r\n, but the caret counts every line break as one character.
+		String contents = editorPane.getText().replace("\r\n", "\n");
+		String snippet = commandTemplates.getProperty(type);
+		int caret = editorPane.getCaretPosition();
 			
-		contents += commandTemplates.get(type) + suffix;
+		contents = contents.substring(0, caret) + snippet + contents.substring(caret);
 		
 		latexEditorController.setText(contents);
 		latexEditorController.enact("edit");
 		editorPane.setText(contents);
+		editorPane.setCaretPosition(caret + snippet.length());
 	}
 
 }

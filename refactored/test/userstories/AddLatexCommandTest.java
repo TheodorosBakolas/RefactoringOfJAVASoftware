@@ -1,4 +1,4 @@
-package userstoriestests;
+package userstories;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,7 +11,7 @@ import view.MainWindow;
 class AddLatexCommandTest {
 
 	@Test
-	void test() {
+	void insertsLatexSnippets() {
 		LatexEditorController latexEditorController = LatexEditorController.getInstance();
 		
 		String expected, actual;

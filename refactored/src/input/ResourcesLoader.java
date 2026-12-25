@@ -60,7 +60,7 @@ public class ResourcesLoader {
 		Scanner scanner = null;
 		
 		try {
-			return new Scanner(new FileInputStream(fileName));
+			return new Scanner(new FileInputStream(fileName), "UTF-8");
 			
 		} catch (FileNotFoundException e) {
 			String errorMessage = "Missing "+fileName+" which is necessary for the program to be functional.";
@@ -77,6 +77,7 @@ public class ResourcesLoader {
 		while (scanner.hasNextLine()){
 			 text += scanner.nextLine()+"\n";
 		}
+		scanner.close();
 		
 		return text;
 	}

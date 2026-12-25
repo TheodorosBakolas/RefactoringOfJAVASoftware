@@ -12,7 +12,6 @@ public class StableVersionsStrategy implements VersionsStrategy{
 	
 	@Override
 	public void putVersion(Document document) {
-		// TODO Auto-generated method stub
 		String filename = document.getVersionID() + ".tex";
 		document.save(filename);
 		versionID = document.getVersionID();
@@ -21,20 +20,16 @@ public class StableVersionsStrategy implements VersionsStrategy{
 
 	@Override
 	public Document getVersion() {
-		// TODO Auto-generated method stub
 		if(versionID.equals(""))
 			return null;
 		
 		String fileContents = resourcesLoader.getFileInString(versionID + ".tex");
 		
-		Document document = new Document();
-		document.setContents(fileContents);
-		return document;
+		return new Document(null, null, null, versionID, fileContents);
 	}
 
 	@Override
 	public void setEntireHistory(List<Document> documents) {
-		// TODO Auto-generated method stub
 		for(int i = 0; i < documents.size(); i++) {
 			Document doc = documents.get(i);
 			doc.save(doc.getVersionID() +".tex");
@@ -47,7 +42,6 @@ public class StableVersionsStrategy implements VersionsStrategy{
 
 	@Override
 	public List<Document> getEntireHistory() {
-		// TODO Auto-generated method stub
 		List<Document> documents = new ArrayList<Document>();
 		if(versionID.equals(""))
 			return documents;
@@ -56,16 +50,13 @@ public class StableVersionsStrategy implements VersionsStrategy{
 
 			String fileContents = resourcesLoader.getFileInString(i + ".tex");	
 
-			Document document = new Document();
-			document.setContents(fileContents);
-			documents.add(document);
+			documents.add(new Document(null, null, null, i + "", fileContents));
 		}
 		return documents;
 	}
 
 	@Override
 	public void removeVersion() {
-		// TODO Auto-generated method stub
 		int n = Integer.parseInt(versionID);
 		if(n == 0)
 			versionID = "";

@@ -52,7 +52,7 @@ public class TemplateReader {
 		Scanner scanner = null;
 		
 		try {
-			return new Scanner(file);
+			return new Scanner(file, "UTF-8");
 			
 		} catch (FileNotFoundException e) {
 			String errorMessage = getErrorMessage(file.getName());

@@ -1,4 +1,4 @@
-package userstoriestests;
+package userstories;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -10,7 +10,7 @@ import model.Document;
 class CreateCommandTest {
 
 	@Test
-	void test() {
+	void createsDocumentsFromTemplates() {
 		LatexEditorController latexEditorController = LatexEditorController.getInstance();
 		String expected, actual;
 		

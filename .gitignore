@@ -1,3 +1,7 @@
 bin/
 out/
 *.class
+
+# Versions the editor saves while it runs
+refactored/[0-9]*.tex
+refactored/test1.tex

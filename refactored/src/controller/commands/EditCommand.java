@@ -14,7 +14,8 @@ public class EditCommand implements Command {
 		
 		Document document = latexEditorController.getCurrentDocument();
 		
-		if(versionsManager.isEnabled()) {
+		boolean isChanged = !document.getContents().equals(latexEditorController.getText());
+		if(versionsManager.isEnabled() && isChanged) {
 			versionsManager.putVersion(document);
 			document.changeVersion();
 		}

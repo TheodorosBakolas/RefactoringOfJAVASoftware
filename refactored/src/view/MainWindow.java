@@ -10,6 +10,7 @@ import model.VersionsManager;
 
 import javax.swing.JEditorPane;
 import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import javax.swing.JScrollPane;
@@ -57,6 +58,7 @@ public class MainWindow {
 		JMenuItem mntmNewFile = new JMenuItem("New file");
 		mntmNewFile.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent arg0) {
+				saveEditToMemory();
 				ChooseTemplate chooseTemplate = new ChooseTemplate(latexEditorController, "main");
 				frame.dispose();
 			}
@@ -110,6 +112,11 @@ public class MainWindow {
 		mnFile.add(mntmSaveFileAsHTML);
 		
 		JMenuItem mntmExit = new JMenuItem("Exit");
+		mntmExit.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				System.exit(0);
+			}
+		});
 		mnFile.add(mntmExit);
 		
 		
@@ -215,9 +222,7 @@ public class MainWindow {
 				else {
 					latexEditorController.enact("changeVersionsStrategy");
 				}
-				menuVolatile.setSelected(false);
-				menuStable.setEnabled(false);
-				menuVolatile.setEnabled(true);
+				showStrategy(menuVolatile, menuStable);
 			}
 		});
 
@@ -231,19 +236,19 @@ public class MainWindow {
 				else {
 					latexEditorController.enact("changeVersionsStrategy");
 				}
-				menuStable.setSelected(false);
-				menuVolatile.setEnabled(false);
-				menuStable.setEnabled(true);
+				showStrategy(menuVolatile, menuStable);
 			}
 		});
 		mnEnable.add(menuVolatile);
 		
 		mnEnable.add(menuStable);
+		showStrategy(menuVolatile, menuStable);
 		
 		JMenuItem mntmDisable = new JMenuItem("Disable");
 		mntmDisable.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				latexEditorController.enact("disableVersionsManagement");
+				showStrategy(menuVolatile, menuStable);
 			}
 		});
 		mnStrategy.add(mntmDisable);
@@ -251,9 +256,12 @@ public class MainWindow {
 		JMenuItem mntmRollback = new JMenuItem("Rollback");
 		mntmRollback.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent arg0) {
+				Document before = latexEditorController.getCurrentDocument();
 				latexEditorController.enact("rollbackToPreviousVersion");
-				Document doc = latexEditorController.getCurrentDocument();
-				editorPane.setText(doc.getContents());
+				Document after = latexEditorController.getCurrentDocument();
+				if(after != before) {
+					editorPane.setText(after.getContents());
+				}
 			}
 		});
 		mnStrategy.add(mntmRollback);
@@ -268,6 +276,10 @@ public class MainWindow {
 	
 	
 	public void loadFileFromDisk(JFileChooser filechooser) {
+		if(!filechooser.getSelectedFile().isFile()) {
+			JOptionPane.showMessageDialog(frame, "There is no file "+filechooser.getSelectedFile(), "Error", JOptionPane.ERROR_MESSAGE);
+			return;
+		}
 		String filename = filechooser.getSelectedFile().toString();
 		
 		latexEditorController.setFilename(filename);
@@ -281,6 +293,19 @@ public class MainWindow {
 			addChapter.setEnabled(false);
 		}
 		editorPane.setText(latexEditorController.getCurrentDocument().getContents());
+	}
+	
+	
+	/** Ticks the way versions are kept now and lets the user choose only the other one. */
+	private void showStrategy(JCheckBoxMenuItem menuVolatile, JCheckBoxMenuItem menuStable) {
+		boolean isEnabled = VersionsManager.getInstance().isEnabled();
+		boolean isVolatile = isEnabled && "volatile".equals(latexEditorController.getStrategy());
+		boolean isStable = isEnabled && "stable".equals(latexEditorController.getStrategy());
+		
+		menuVolatile.setSelected(isVolatile);
+		menuVolatile.setEnabled(!isVolatile);
+		menuStable.setSelected(isStable);
+		menuStable.setEnabled(!isStable);
 	}
 	
 	

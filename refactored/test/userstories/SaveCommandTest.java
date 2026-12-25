@@ -1,4 +1,4 @@
-package userstoriestests;
+package userstories;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,10 +11,10 @@ import model.strategies.VersionsStrategy;
 import model.strategies.VolatileVersionsStrategy;
 import view.MainWindow;
 
-class LoadCommandTest {
+class SaveCommandTest {
 
 	@Test
-	void test() {
+	void savesADocument() {
 		VersionsStrategy versionsStrategy = new VolatileVersionsStrategy();
 		LatexEditorController latexEditorController = LatexEditorController.getInstance();
 		VersionsManager versionsManager = VersionsManager.getInstance();
@@ -25,38 +25,55 @@ class LoadCommandTest {
 		
 		String expected, actual;
 		
-		latexEditorController.setType("emptyTemplate");
+		latexEditorController.setType("letterTemplate");
 		latexEditorController.enact("create");
 		MainWindow mainWindow = new MainWindow();
-		latexEditorController.setFilename("test.tex");
+		
+		mainWindow.saveEditToMemory();
+		
+		String filename = "test1";
+		if(filename.endsWith(".tex") == false) {
+			filename = filename+".tex";
+		}
+		
+		latexEditorController.setFilename(filename);
+		latexEditorController.enact("save");
+		
+		latexEditorController.setType("emptyTemplate");
+		latexEditorController.enact("create");
+		
+		latexEditorController.setFilename(filename);
 		latexEditorController.enact("load");
 		
 		Document currentDocument = latexEditorController.getCurrentDocument();
 		
-		expected = "\\documentclass[11pt,twocolumn,a4paper]{article}\n\n"+
+		expected = "\\documentclass{letter}\n"+
+				"\\usepackage{hyperref}\n"+
+				"\\signature{Sender's Name}\n"+
+				"\\address{Sender's address...}\n"+
+				"\\begin{document}\n\n"+
 
-					"\\begin{document}\n"+
-					"\\title{Article: How to Structure a LaTeX Document}\n"+
-					"\\author{Author1 \\and Author2 \\and ...}\n"+
-					"\\date{\\today}\n\n"+
+				"\\begin{letter}{Destination address....}\n"+
+				"\\opening{Dear Sir or Madam:}\n\n"+
 
-					"\\maketitle\n\n"+
+				"I am writing to you .......\n\n\n"+
 
-					"\\section{Section Title 1}\n\n"+
 
-					"\\section{Section Title 2}\n\n"+
+				"\\closing{Yours Faithfully,}\n"+
 
-					"\\section{Section Title.....}\n\n"+
+				"\\ps\n\n"+
 
-					"\\section{Conclusion}\n\n"+
+				"P.S. text .....\n\n"+
 
-					"\\section*{References}\n\n"+
+				"\\encl{Copyright permission form}\n\n"+
 
-					"\\end{document}\n";
+				"\\end{letter}\n"+
+				"\\end{document}\n";
 		
 		actual = currentDocument.getContents();
 		
 		assertEquals(expected,actual);
+		
 	}
 
 }
