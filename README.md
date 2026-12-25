@@ -2,7 +2,7 @@
 
 A desktop editor for LaTeX documents, before and after I refactored and extended it.
 
-This was the project of the Software Development II course at the Department of Computer Science and Engineering, University of Ioannina. The course gave us a working but tangled application, and the task was to clean up its design and add to it without breaking what it did.
+This was the project of the [Software Development II](https://www.cse.uoi.gr/course/software-engineering-ii/?lang=en) course at the Department of Computer Science and Engineering, University of Ioannina. The course gave us a working but tangled application, and the task was to clean up its design and add to it without breaking what it did.
 
 How the editor inserts a piece of LaTeX, before and after:
 
