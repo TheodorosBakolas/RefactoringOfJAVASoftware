@@ -53,43 +53,21 @@ public class VersionsManager {
 	}
 	
 	
+	/** Switches versions on, kept the way the user chose. */
 	public void enableStrategy() {
-		String strategyType = latexEditorController.getStrategy();
-		if(strategyType.equals("volatile") && strategy instanceof VolatileVersionsStrategy) {
-			enable();
-		}
-		else if(strategyType.equals("stable") && strategy instanceof VolatileVersionsStrategy) {
-			//allagh apo to ena sto allo
-			VersionsStrategy newStrategy = new StableVersionsStrategy();
-			newStrategy.setEntireHistory(strategy.getEntireHistory());
-			strategy = newStrategy;
-			enable();
-		}
-		else if(strategyType.equals("volatile") && strategy instanceof StableVersionsStrategy) {
-			VersionsStrategy newStrategy = new VolatileVersionsStrategy();
-			newStrategy.setEntireHistory(strategy.getEntireHistory());
-			strategy = newStrategy;
-			enable();
-		}
-		else if(strategyType.equals("stable") && strategy instanceof StableVersionsStrategy) {
-			enable();
-		}
+		changeStrategy();
+		enable();
 	}
 
+	/** Moves the versions to where the user wants them: in memory ("volatile") or on disk ("stable"). */
 	public void changeStrategy() {
-		String strategyType = latexEditorController.getStrategy();
-		if(strategyType.equals("stable") && strategy instanceof VolatileVersionsStrategy) {
-			VersionsStrategy newStrategy = new StableVersionsStrategy();
-			newStrategy.setEntireHistory(strategy.getEntireHistory());
-			strategy = newStrategy;
-			enable();
+		boolean isStableChosen = latexEditorController.getStrategy().equals("stable");
+		if(isStableChosen == strategy instanceof StableVersionsStrategy) {
+			return;
 		}
-		else if(strategyType.equals("volatile") && strategy instanceof StableVersionsStrategy) {
-			VersionsStrategy newStrategy = new VolatileVersionsStrategy();
-			newStrategy.setEntireHistory(strategy.getEntireHistory());
-			strategy = newStrategy;
-			enable();
-		}
+		VersionsStrategy newStrategy = isStableChosen ? new StableVersionsStrategy() : new VolatileVersionsStrategy();
+		newStrategy.setEntireHistory(strategy.getEntireHistory());
+		strategy = newStrategy;
 	}
 
 	/** Another document starts without versions, or a rollback could bring back this one's text. */

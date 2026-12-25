@@ -2,93 +2,69 @@ package view;
 
 import java.awt.EventQueue;
 
-import javax.swing.JFrame;
-import controller.LatexEditorController;
-import model.VersionsManager;
-import model.strategies.VersionsStrategy;
-import model.strategies.VolatileVersionsStrategy;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
+import javax.swing.JFrame;
 
+import controller.LatexEditorController;
+import model.VersionsManager;
+import model.strategies.VolatileVersionsStrategy;
+
+/** The first window: start a new document or open one from the disk. */
 public class OpeningWindow {
 
-	private JFrame frame;
-	private LatexEditorController latexEditorController;
-	/**
-	 * Launch the application.
-	 */
+	private final JFrame frame = new JFrame();
+	private final LatexEditorController latexEditorController = LatexEditorController.getInstance();
+	
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					OpeningWindow window = new OpeningWindow();
-					window.frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
+		EventQueue.invokeLater(OpeningWindow::new);
 	}
 
-	/**
-	 * Create the application.
-	 */
 	public OpeningWindow() {
-		VersionsStrategy versionsStrategy = new VolatileVersionsStrategy();
-		latexEditorController = LatexEditorController.getInstance();
-		VersionsManager versionsManager = VersionsManager.getInstance();
-		versionsManager.setStrategy(versionsStrategy);
+		VersionsManager.getInstance().setStrategy(new VolatileVersionsStrategy());
 		initialize();
 		frame.setVisible(true);
 	}
 
-	/**
-	 * Initialize the contents of the frame.
-	 */
 	private void initialize() {
-		frame = new JFrame();
 		frame.setBounds(100, 100, 450, 300);
 		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		frame.getContentPane().setLayout(null);
 		
-		JButton btnCreateNewDocument = new JButton("Create New Document");
-		btnCreateNewDocument.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				ChooseTemplate chooseTemplate = new ChooseTemplate(latexEditorController, "opening");
-				frame.dispose();
-			}
-		});
+		JButton btnCreateNewDocument = addButton("Create New Document", this::createNewDocument);
 		btnCreateNewDocument.setBounds(89, 26, 278, 36);
-		frame.getContentPane().add(btnCreateNewDocument);
 		
-		JButton btnOpenExistingDocument = new JButton("Open Existing Document");
-		btnOpenExistingDocument.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				JFileChooser chooser = new JFileChooser();
-				latexEditorController.setType("emptyTemplate");
-				latexEditorController.enact("create");
-				
-				int option = chooser.showOpenDialog(null);
-				if(option == JFileChooser.APPROVE_OPTION) {
-					MainWindow mainWindow = new MainWindow();
-					frame.dispose();
-					mainWindow.loadFileFromDisk(chooser);
-				}
-				
-			}
-		});
+		JButton btnOpenExistingDocument = addButton("Open Existing Document", this::openExistingDocument);
 		btnOpenExistingDocument.setBounds(89, 92, 278, 36);
-		frame.getContentPane().add(btnOpenExistingDocument);
 		
-		JButton btnExit = new JButton("Exit");
-		btnExit.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				System.exit(0);
-			}
-		});
+		JButton btnExit = addButton("Exit", () -> System.exit(0));
 		btnExit.setBounds(99, 169, 268, 25);
-		frame.getContentPane().add(btnExit);
+	}
+	
+	
+	private JButton addButton(String label, Runnable action) {
+		JButton button = new JButton(label);
+		button.addActionListener(event -> action.run());
+		frame.getContentPane().add(button);
+		return button;
+	}
+	
+	
+	private void createNewDocument() {
+		new ChooseTemplate(latexEditorController, "opening");
+		frame.dispose();
+	}
+	
+	
+	private void openExistingDocument() {
+		latexEditorController.setType("emptyTemplate");
+		latexEditorController.enact("create");
+		
+		JFileChooser chooser = new JFileChooser();
+		if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+			MainWindow mainWindow = new MainWindow();
+			frame.dispose();
+			mainWindow.loadFileFromDisk(chooser);
+		}
 	}
 }

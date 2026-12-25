@@ -1,277 +1,130 @@
 package view;
 
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JEditorPane;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
-import javax.swing.JMenuBar;
 import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+
 import controller.LatexEditorController;
 import model.Document;
 import model.VersionsManager;
 
-import javax.swing.JEditorPane;
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
-import javax.swing.JScrollPane;
-import javax.swing.JCheckBoxMenuItem;
-
+/** The editor: the text of the document, with the File, Commands and Strategy menus above it. */
 public class MainWindow {
 
-	private JFrame frame;
-	private JEditorPane editorPane = new JEditorPane();
-	private LatexEditorController latexEditorController;
-	private JMenuItem addChapter;
-	private JMenu mnCommands;
-	/**
-	 * Launch the application.
-	 */
+	private final LatexEditorController latexEditorController = LatexEditorController.getInstance();
+	private final JFrame frame = new JFrame();
+	private final JEditorPane editorPane = new JEditorPane();
 	
+	private final JMenu commandsMenu = new JMenu("Commands");
+	private final JMenuItem addChapter = latexItem("Add chapter", "chapter");
+	private final JCheckBoxMenuItem volatileStrategy = new JCheckBoxMenuItem("Volatile");
+	private final JCheckBoxMenuItem stableStrategy = new JCheckBoxMenuItem("Stable");
 
-	/**
-	 * Create the application.
-	 * @param latexEditorController 
-	 */
 	public MainWindow() {
-		this.latexEditorController = LatexEditorController.getInstance();
 		latexEditorController.setJEditorPane(editorPane);
 		initialize();
+		showStrategy();
+		showDocument();
 		frame.setVisible(true);
 	}
 
-	/**
-	 * Initialize the contents of the frame.
-	 */
 	private void initialize() {
-		frame = new JFrame();
 		frame.setBounds(100, 100, 823, 566);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.getContentPane().setLayout(null);
 		
 		JMenuBar menuBar = new JMenuBar();
 		menuBar.setBounds(0, 0, 805, 26);
+		menuBar.add(createFileMenu());
+		menuBar.add(createCommandsMenu());
+		menuBar.add(createStrategyMenu());
 		frame.getContentPane().add(menuBar);
 		
-		JMenu mnFile = new JMenu("File");
-		menuBar.add(mnFile);
-		
-		JMenuItem mntmNewFile = new JMenuItem("New file");
-		mntmNewFile.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent arg0) {
-				saveEditToMemory();
-				ChooseTemplate chooseTemplate = new ChooseTemplate(latexEditorController, "main");
-				frame.dispose();
-			}
-		});
-		mnFile.add(mntmNewFile);
-		
-		JMenuItem mntmLoadFile = new JMenuItem("Open file...");
-		mntmLoadFile.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				JFileChooser filechooser = new JFileChooser();
-				int option = filechooser.showOpenDialog(null);
-				if(option == JFileChooser.APPROVE_OPTION) {
-					loadFileFromDisk(filechooser);
-				}
-			}
-		});
-		mnFile.add(mntmLoadFile);
-		
-		JMenuItem mntmSave = new JMenuItem("Save");
-		mntmSave.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				saveEditToMemory();
-				if (latexEditorController.getFilename() == null) {
-					saveFileToDisk();
-				}
-				else {
-					latexEditorController.enact("save");
-				}
-			}
-		});
-		mnFile.add(mntmSave);
-		addChapter = new JMenuItem("Add chapter");
-		mnCommands = new JMenu("Commands");
-		
-		JMenuItem mntmSaveFile = new JMenuItem("Save As...");
-		mntmSaveFile.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent arg0) {
-				saveEditToMemory();
-				saveFileToDisk();
-			}
-		});
-		mnFile.add(mntmSaveFile);
-		
-		JMenuItem mntmSaveFileAsHTML = new JMenuItem("Save as HTML");
-		mntmSaveFileAsHTML.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent arg0) {
-				saveEditToMemory();
-				saveHTMLToDisk();
-			}
-		});
-		mnFile.add(mntmSaveFileAsHTML);
-		
-		JMenuItem mntmExit = new JMenuItem("Exit");
-		mntmExit.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				System.exit(0);
-			}
-		});
-		mnFile.add(mntmExit);
-		
-		
-		menuBar.add(mnCommands);
-		if(latexEditorController.getType().equals("letterTemplate")) {
-			mnCommands.setEnabled(false);
-		}
-		
-		addChapter.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent arg0) {
-				latexEditorController.setLastCommandType("chapter");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		mnCommands.add(addChapter);
-		if(latexEditorController.getType().equals("articleTemplate")) {
-			addChapter.setEnabled(false);
-		}
-		
-		JMenu addSection = new JMenu("Add Section");
-		mnCommands.add(addSection);
-		
-		JMenuItem mntmAddSection = new JMenuItem("Add section");
-		mntmAddSection.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("section");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		addSection.add(mntmAddSection);
-		
-		JMenuItem mntmAddSubsection = new JMenuItem("Add subsection");
-		mntmAddSubsection.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("subsection");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		addSection.add(mntmAddSubsection);
-		
-		JMenuItem mntmAddSubsubsection = new JMenuItem("Add subsubsection");
-		mntmAddSubsubsection.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("subsubsection");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		addSection.add(mntmAddSubsubsection);
-		
-		JMenu addEnumerationList = new JMenu("Add enumeration list");
-		mnCommands.add(addEnumerationList);
-		
-		JMenuItem mntmItemize = new JMenuItem("Itemize");
-		mntmItemize.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("itemize");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		addEnumerationList.add(mntmItemize);
-		
-		JMenuItem mntmEnumerate = new JMenuItem("Enumerate");
-		mntmEnumerate.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("enumerate");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		addEnumerationList.add(mntmEnumerate);
-		
-		JMenuItem addTable = new JMenuItem("Add table");
-		addTable.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("table");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		mnCommands.add(addTable);
-		
-		JMenuItem addFigure = new JMenuItem("Add figure");
-		addFigure.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setLastCommandType("figure");
-				latexEditorController.enact("addLatex");
-			}
-		});
-		mnCommands.add(addFigure);
-		
-		JMenu mnStrategy = new JMenu("Strategy");
-		menuBar.add(mnStrategy);
-		
-		JMenu mnEnable = new JMenu("Enable");
-		mnStrategy.add(mnEnable);
-		
-		JCheckBoxMenuItem menuVolatile = new JCheckBoxMenuItem("Volatile");
-		JCheckBoxMenuItem menuStable = new JCheckBoxMenuItem("Stable");
-		menuStable.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.setStrategy("stable");
-				if(VersionsManager.getInstance().isEnabled() == false) {
-					latexEditorController.enact("enableVersionsManagement");
-				}
-				else {
-					latexEditorController.enact("changeVersionsStrategy");
-				}
-				showStrategy(menuVolatile, menuStable);
-			}
-		});
-
-		menuVolatile.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				
-				latexEditorController.setStrategy("volatile");
-				if(VersionsManager.getInstance().isEnabled() == false) {
-					latexEditorController.enact("enableVersionsManagement");
-				}
-				else {
-					latexEditorController.enact("changeVersionsStrategy");
-				}
-				showStrategy(menuVolatile, menuStable);
-			}
-		});
-		mnEnable.add(menuVolatile);
-		
-		mnEnable.add(menuStable);
-		showStrategy(menuVolatile, menuStable);
-		
-		JMenuItem mntmDisable = new JMenuItem("Disable");
-		mntmDisable.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				latexEditorController.enact("disableVersionsManagement");
-				showStrategy(menuVolatile, menuStable);
-			}
-		});
-		mnStrategy.add(mntmDisable);
-		
-		JMenuItem mntmRollback = new JMenuItem("Rollback");
-		mntmRollback.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent arg0) {
-				Document before = latexEditorController.getCurrentDocument();
-				latexEditorController.enact("rollbackToPreviousVersion");
-				Document after = latexEditorController.getCurrentDocument();
-				if(after != before) {
-					editorPane.setText(after.getContents());
-				}
-			}
-		});
-		mnStrategy.add(mntmRollback);
-		
-		JScrollPane scrollPane = new JScrollPane();
+		JScrollPane scrollPane = new JScrollPane(editorPane);
 		scrollPane.setBounds(10, 39, 783, 467);
 		frame.getContentPane().add(scrollPane);
-		scrollPane.setViewportView(editorPane);
+	}
+	
+	
+	private JMenu createFileMenu() {
+		return fill(new JMenu("File"),
+			item("New file", this::chooseTemplate),
+			item("Open file...", this::openFile),
+			item("Save", this::save),
+			item("Save As...", this::saveAs),
+			item("Save as HTML", this::saveAsHTML),
+			item("Exit", () -> System.exit(0)));
+	}
+	
+	
+	private JMenu createCommandsMenu() {
+		return fill(commandsMenu,
+			addChapter,
+			fill(new JMenu("Add Section"),
+				latexItem("Add section", "section"),
+				latexItem("Add subsection", "subsection"),
+				latexItem("Add subsubsection", "subsubsection")),
+			fill(new JMenu("Add enumeration list"),
+				latexItem("Itemize", "itemize"),
+				latexItem("Enumerate", "enumerate")),
+			latexItem("Add table", "table"),
+			latexItem("Add figure", "figure"));
+	}
+	
+	
+	private JMenu createStrategyMenu() {
+		volatileStrategy.addActionListener(event -> useStrategy("volatile"));
+		stableStrategy.addActionListener(event -> useStrategy("stable"));
 		
-		editorPane.setText(latexEditorController.getCurrentDocument().getContents());
+		return fill(new JMenu("Strategy"),
+			fill(new JMenu("Enable"), volatileStrategy, stableStrategy),
+			item("Disable", this::disableStrategy),
+			item("Rollback", this::rollback));
+	}
+	
+	
+	private static JMenu fill(JMenu menu, JMenuItem... items) {
+		for (JMenuItem item : items) {
+			menu.add(item);
+		}
+		return menu;
+	}
+	
+	
+	private static JMenuItem item(String label, Runnable action) {
+		JMenuItem item = new JMenuItem(label);
+		item.addActionListener(event -> action.run());
+		return item;
+	}
+	
+	
+	/** A menu item that inserts a piece of LaTeX. The types are in commandTemplates.properties. */
+	private JMenuItem latexItem(String label, String type) {
+		return item(label, () -> {
+			latexEditorController.setLastCommandType(type);
+			latexEditorController.enact("addLatex");
+		});
+	}
+	
+	
+	private void chooseTemplate() {
+		saveEditToMemory();
+		new ChooseTemplate(latexEditorController, "main");
+		frame.dispose();
+	}
+	
+	
+	private void openFile() {
+		JFileChooser filechooser = new JFileChooser();
+		if (filechooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+			loadFileFromDisk(filechooser);
+		}
 	}
 	
 	
@@ -280,32 +133,42 @@ public class MainWindow {
 			JOptionPane.showMessageDialog(frame, "There is no file "+filechooser.getSelectedFile(), "Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
-		String filename = filechooser.getSelectedFile().toString();
 		
-		latexEditorController.setFilename(filename);
+		latexEditorController.setFilename(filechooser.getSelectedFile().toString());
 		latexEditorController.enact("load");
-		mnCommands.setEnabled(true);
-		addChapter.setEnabled(true);
-		if(latexEditorController.getType().equals("letterTemplate")) {
-			mnCommands.setEnabled(false);
-		}
-		if(latexEditorController.getType().equals("articleTemplate")) {
-			addChapter.setEnabled(false);
-		}
+		showDocument();
+	}
+	
+	
+	/** Shows the text of the document. A letter takes no commands, and an article has no chapters. */
+	private void showDocument() {
+		String type = latexEditorController.getType();
+		commandsMenu.setEnabled(!type.equals("letterTemplate"));
+		addChapter.setEnabled(!type.equals("articleTemplate"));
 		editorPane.setText(latexEditorController.getCurrentDocument().getContents());
 	}
 	
 	
-	/** Ticks the way versions are kept now and lets the user choose only the other one. */
-	private void showStrategy(JCheckBoxMenuItem menuVolatile, JCheckBoxMenuItem menuStable) {
-		boolean isEnabled = VersionsManager.getInstance().isEnabled();
-		boolean isVolatile = isEnabled && "volatile".equals(latexEditorController.getStrategy());
-		boolean isStable = isEnabled && "stable".equals(latexEditorController.getStrategy());
-		
-		menuVolatile.setSelected(isVolatile);
-		menuVolatile.setEnabled(!isVolatile);
-		menuStable.setSelected(isStable);
-		menuStable.setEnabled(!isStable);
+	private void save() {
+		saveEditToMemory();
+		if (latexEditorController.getFilename() == null) {
+			saveFileToDisk();
+		}
+		else {
+			latexEditorController.enact("save");
+		}
+	}
+	
+	
+	private void saveAs() {
+		saveEditToMemory();
+		saveFileToDisk();
+	}
+	
+	
+	private void saveAsHTML() {
+		saveEditToMemory();
+		saveHTMLToDisk();
 	}
 	
 	
@@ -316,14 +179,8 @@ public class MainWindow {
 	
 	
 	public void saveFileToDisk() {
-		JFileChooser filechooser = new JFileChooser();
-		int option = filechooser.showSaveDialog(null);
-		if(option == JFileChooser.APPROVE_OPTION) {
-			
-			String filename = filechooser.getSelectedFile().toString();
-			if(filename.endsWith(".tex") == false) {
-				filename = filename+".tex";
-			}
+		String filename = askWhereToSave(".tex");
+		if (filename != null) {
 			latexEditorController.setFilename(filename);
 			latexEditorController.enact("save");
 		}
@@ -331,18 +188,60 @@ public class MainWindow {
 	
 	
 	public void saveHTMLToDisk() {
-		JFileChooser filechooser = new JFileChooser();
-		int option = filechooser.showSaveDialog(null);
-		if(option == JFileChooser.APPROVE_OPTION) {
-			
-			String filename = filechooser.getSelectedFile().toString();
-			if(filename.endsWith(".html") == false) {
-				filename = filename+".html";
-			}
+		String filename = askWhereToSave(".html");
+		if (filename != null) {
 			latexEditorController.setFilenameHTML(filename);
 			latexEditorController.setIsHTML(true);
 			latexEditorController.enact("save");
 			latexEditorController.setIsHTML(false);
+		}
+	}
+	
+	
+	/** Returns the chosen file name, always with this extension, or null if the user cancels. */
+	private static String askWhereToSave(String extension) {
+		JFileChooser filechooser = new JFileChooser();
+		if (filechooser.showSaveDialog(null) != JFileChooser.APPROVE_OPTION) {
+			return null;
+		}
+		String filename = filechooser.getSelectedFile().toString();
+		return filename.endsWith(extension) ? filename : filename+extension;
+	}
+	
+	
+	private void useStrategy(String strategy) {
+		boolean isEnabled = VersionsManager.getInstance().isEnabled();
+		latexEditorController.setStrategy(strategy);
+		latexEditorController.enact(isEnabled ? "changeVersionsStrategy" : "enableVersionsManagement");
+		showStrategy();
+	}
+	
+	
+	private void disableStrategy() {
+		latexEditorController.enact("disableVersionsManagement");
+		showStrategy();
+	}
+	
+	
+	/** Ticks the way versions are kept now and lets the user choose only the other one. */
+	private void showStrategy() {
+		boolean isEnabled = VersionsManager.getInstance().isEnabled();
+		boolean isVolatile = isEnabled && "volatile".equals(latexEditorController.getStrategy());
+		boolean isStable = isEnabled && "stable".equals(latexEditorController.getStrategy());
+		
+		volatileStrategy.setSelected(isVolatile);
+		volatileStrategy.setEnabled(!isVolatile);
+		stableStrategy.setSelected(isStable);
+		stableStrategy.setEnabled(!isStable);
+	}
+	
+	
+	private void rollback() {
+		Document before = latexEditorController.getCurrentDocument();
+		latexEditorController.enact("rollbackToPreviousVersion");
+		Document after = latexEditorController.getCurrentDocument();
+		if (after != before) {
+			editorPane.setText(after.getContents());
 		}
 	}
 }

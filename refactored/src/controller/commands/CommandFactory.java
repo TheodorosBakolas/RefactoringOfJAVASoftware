@@ -2,35 +2,19 @@ package controller.commands;
 
 public class CommandFactory {
 	
-	
+	/** The types are the values in resources/properties/commands.properties. */
 	public Command createCommand(String type) {
-		if(type.equals("addLatex")) {
-			return new AddLatexCommand();
+		switch (type) {
+			case "addLatex": return new AddLatexCommand();
+			case "changeVersionsStrategy": return new ChangeVersionsStrategyCommand();
+			case "create": return new CreateCommand();
+			case "disableVersionsManagement": return new DisableVersionsManagementCommand();
+			case "edit": return new EditCommand();
+			case "enableVersionsManagement": return new EnableVersionsManagementCommand();
+			case "load": return new LoadCommand();
+			case "rollbackToPreviousVersion": return new RollbackToPreviousVersionCommand();
+			case "save": return new SaveCommand();
+			default: throw new IllegalArgumentException("There is no command "+type);
 		}
-		if(type.equals("changeVersionsStrategy")) {
-			return new ChangeVersionsStrategyCommand();
-		}
-		if(type.equals("create")) {
-			return new CreateCommand();
-		}
-		if(type.equals("disableVersionsManagement")) {
-			return new DisableVersionsManagementCommand();
-		}
-		if(type.equals("edit")) {
-			return new EditCommand();
-		}
-		if(type.equals("enableVersionsManagement")) {
-			return new EnableVersionsManagementCommand();
-		}
-		if(type.equals("load")) {
-			return new LoadCommand();
-		}
-		if(type.equals("rollbackToPreviousVersion")) {
-			return new RollbackToPreviousVersionCommand();
-		}
-		if(type.equals("save")) {
-			return new SaveCommand();
-		}
-		return null;
 	}
 }

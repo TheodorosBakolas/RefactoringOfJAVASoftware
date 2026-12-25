@@ -29,7 +29,7 @@ How the editor inserts a piece of LaTeX, before and after:
 | The LaTeX snippets were an `if`/`else` chain inside the main window | They are entries in a settings file, inserted by one short command class |
 | Commands reached the document through the version manager, which called back into the `view` package | Each command does its own work, and the model no longer uses `view` |
 | Object links were passed from class to class through constructors | The controller and the version manager are single shared instances |
-| No tests | Five JUnit test classes for creating, editing, saving, loading and going back to earlier versions |
+| No tests | Eight JUnit test classes for creating, editing, saving, loading, going back to earlier versions, and the windows with their menus |
 
 **Patterns used:** Model-View-Controller, Command, Factory, Strategy (for the two ways of keeping versions), Prototype (for the templates) and Singleton.
 
@@ -37,6 +37,8 @@ How the editor inserts a piece of LaTeX, before and after:
 <summary>Class diagram after the refactoring</summary>
 
 ![Class diagram of the refactored code](images/classes-after.png)
+
+The bug fixes came after this diagram. They added `VersionsManager.clearHistory()`, which `CreateCommand` and `LoadCommand` call. The private methods of the windows were split into smaller ones later.
 
 </details>
 
@@ -50,9 +52,10 @@ javac -encoding UTF-8 -d bin -sourcepath src src/view/OpeningWindow.java
 java -cp bin view.OpeningWindow
 ```
 
-To run the tests, open `refactored/` in Eclipse and choose **Run As > JUnit Test**. `VersionsStrategyTest` ends by asking for an earlier version while versions are switched off, so click **OK** on the message it shows.
+To run the tests in `refactored/test/`, open `refactored/` in Eclipse and choose **Run As > JUnit Test**. They need JUnit 5.4 or newer. The windows open and close by themselves while the tests run.
 
 ## Good to know
 
 - `original/` holds the application as the course provided it, so the two versions can be compared.
+- `refactored/` also fixes bugs that `original/` still has. For example, choosing **Rollback** with no earlier version cleared what you had typed, and going back on disk could overwrite older versions.
 - **Save as HTML** is only a menu item so far: it saves the LaTeX text, not a web page.
