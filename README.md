@@ -4,9 +4,18 @@ A desktop editor for LaTeX documents, before and after I refactored and extended
 
 This was the project of the Software Development II course at the Department of Computer Science and Engineering, University of Ioannina. The course gave us a working but tangled application, and the task was to clean up its design and add to it without breaking what it did.
 
-![The editor window with an article template open](images/editor.png)
+How the editor inserts a piece of LaTeX, before and after:
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/before-after-dark.webp">
+  <img alt="Before: a long if/else chain that builds every snippet in the main window. After: one line that looks the snippet up in a settings file" src="images/before-after-light.webp" width="100%">
+</picture>
+</p>
 
 ## What the editor does
+
+<img alt="The editor window with an article template open" src="images/editor.png" width="560">
 
 - **Starts from a template:** article, book, report, letter or an empty document.
 - **Inserts LaTeX for you:** chapters, sections, lists, tables and figures, from the Commands menu.
@@ -21,12 +30,6 @@ This was the project of the Software Development II course at the Department of 
 | Commands reached the document through the version manager, which called back into the `view` package | Each command does its own work, and the model no longer uses `view` |
 | Object links were passed from class to class through constructors | The controller and the version manager are single shared instances |
 | No tests | Five JUnit test classes for creating, editing, saving, loading and going back to earlier versions |
-
-The package diagrams show the difference. `view` now sits on top, and nothing points back up to it:
-
-| Before | After |
-|---|---|
-| ![Package diagram of the original code](images/packages-before.png) | ![Package diagram of the refactored code](images/packages-after.png) |
 
 **Patterns used:** Model-View-Controller, Command, Factory, Strategy (for the two ways of keeping versions), Prototype (for the templates) and Singleton.
 
